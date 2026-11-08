@@ -238,10 +238,10 @@ def trade_map():
         if kind != "air":
             col = SKY if kind == "sea" else ORANGE
             b.append(f'<path class="pulse" pathLength="1" stroke="{col}" d="{d}" style="animation-delay:{i*0.45:.2f}s"/>')
-    for k, (m, (lon, lat_, (ox, oy), anc)) in enumerate(markets.items()):
+    for idx, (m, (lon, lat_, (ox, oy), anc)) in enumerate(markets.items()):
         x, y = P(lon, lat_)
         b.append(circle(x, y, 6, CREAM))
-        b.append(f'<circle class="ring" cx="{n(x)}" cy="{n(y)}" r="7" fill="none" stroke="{CREAM}" stroke-width="2" style="animation-delay:{k*0.3:.1f}s"/>')
+        b.append(f'<circle class="ring" cx="{n(x)}" cy="{n(y)}" r="7" fill="none" stroke="{CREAM}" stroke-width="2" style="animation-delay:{idx*0.3:.1f}s"/>')
         b.append(tag(m, x + ox, y + oy, 17, CREAM, anc))
     hx, hy = hub
     b.append(f'<circle class="ring" cx="{n(hx)}" cy="{n(hy)}" r="10" fill="none" stroke="{GOLD}" stroke-width="3"/>')
