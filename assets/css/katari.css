@@ -15,9 +15,25 @@
 
 body { background-color: var(--k-paper); }
 
-/* nav wordmark */
-.k-nav-logo { display: block; width: 15.5rem; height: auto; }
-@media (max-width: 991px) { .k-nav-logo { width: 9rem; } }
+/* nav wordmark (full name) */
+.k-nav-logo { display: block; width: clamp(13rem, 21vw, 21rem); height: auto; }
+@media (max-width: 991px) {
+  .k-nav-logo { width: 13rem; }
+  .bold-nav-full__logo { aspect-ratio: auto; width: 13rem; }
+}
+@media (max-width: 479px) {
+  .k-nav-logo, .bold-nav-full__logo { width: 11.5rem; }
+}
+
+/* loader: "SANJAI [image] KATARI" is twelve letters, so size the word to the
+   viewport instead of the template's fixed 12.5em, and keep the image box in
+   proportion to the letters */
+.willem__h1 { font-size: min(12.5rem, 9.4vw); }
+.willem__letter { font-size: inherit; }
+.willem-loader__box { height: 0.72em; top: calc(2.4rem - 0.06em); }
+@media (max-width: 479px) {
+  .willem-loader__box { margin-right: 0.15rem; }
+}
 
 /* section header modifier: same grid as the template's `{ LABEL }` header */
 .k-head__icon { grid-area: 1 / 4 / 2 / 6; justify-self: center; }
@@ -293,3 +309,29 @@ body { background-color: var(--k-paper); }
 @media (prefers-reduced-motion: reduce) {
   .k-gcard { transition: none; }
 }
+
+/* ---------------------------------------------------------------- fallback
+   Applied by the inline check at the end of <body> when GSAP or ScrollTrigger
+   never arrived (slow or blocked network). Shows a static hero and makes
+   every element the animations would have revealed visible. */
+.k-fallback .willem-header,
+.k-fallback .willem-header.is--loading.is--hidden {
+  visibility: visible;
+  min-height: 100vh;
+  background: #1a1a1a url("/assets/img/sanjai-hero-1672.webp") center 30% / cover no-repeat;
+}
+.k-fallback .willem-loader { display: none; }
+.k-fallback .nav-anim,
+.k-fallback [cards-anim] > *,
+.k-fallback [data-k-reveal] > *,
+.k-fallback .mwg046-letter span,
+.k-fallback .case-text,
+.k-fallback .case-content_left p,
+.k-fallback .case-content_link {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+.k-fallback .case-content_image-warpper { clip-path: none !important; }
+.k-fallback .scaling-element-video .k-map,
+.k-fallback .scaling-video { transform: none !important; }
