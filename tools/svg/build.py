@@ -695,7 +695,7 @@ ICONS = {
 
 
 # ================================================================ brand
-def wordmark(s="SANJAI KATARI", size=68, fill="white", weight=500, ls=0.0):
+def wordmark(s="KATARI SANJAI", size=68, fill="white", weight=500, ls=0.0):
     from fontTools.pens.boundsPen import BoundsPen
     f = font(weight)
     d = f.path(s, 0, size, size, "start", ls)
@@ -764,8 +764,8 @@ if __name__ == "__main__":
     for k, fn in ICONS.items():
         save(f"icons/{k}.svg", icon(fn(), k))
     wm, d, vb = wordmark()
-    save("logo-sanjai-katari.svg", wm)
-    with open(os.path.join(HERE, "logo-sanjai-katari.path.txt"), "w") as fh:
+    save("logo-katari-sanjai.svg", wm)
+    with open(os.path.join(HERE, "logo-katari-sanjai.path.txt"), "w") as fh:
         fh.write(f"{vb}\n{d}")
     save("favicon.svg", favicon())
     save("rain-crab.svg", rain_icon(crab(MUD, AMBER), "Mud crab"))
