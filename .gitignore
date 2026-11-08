@@ -1,0 +1,11 @@
+.DS_Store
+.vercel
+.claude/
+__pycache__/
+*.pyc
+
+# media from the original template that the site no longer uses (kept locally only)
+.template-unused/
+
+# full-size source photo; web versions live in assets/img/
+/Contemplative Executive in Golden Light.png
