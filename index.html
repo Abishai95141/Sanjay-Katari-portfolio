@@ -3555,7 +3555,8 @@ window.addEventListener(
     var slides = document.querySelectorAll('.case-slide');
 
     slides.forEach(function (slide, index) {
-      var isLast = index === slides.length - 1;
+      /* last slide of each deck fades out, not only the last one on the page */
+      var isLast = !slide.nextElementSibling;
       var wrapper = slide.querySelector('.case-content-wrapper');
       var content = slide.querySelector('.case-content');
 

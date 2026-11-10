@@ -156,6 +156,10 @@ body { background-color: var(--k-paper); }
 }
 
 /* ---------------------------------------------------------------- Saathviga */
+/* sections that follow a slide deck sit above its pinned last slide and slide over it */
+.k-farm,
+.k-group { position: relative; z-index: 2; }
+.k-farm { background-color: var(--k-paper); }
 .k-farm__grid {
   display: grid;
   grid-template-columns: 5fr 7fr;
