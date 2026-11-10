@@ -89,6 +89,9 @@ body { background-color: var(--k-paper); }
 .case-content.k-brown { background-color: #5a3b26; color: #fff; }
 .case-content.k-navy { background-color: #0d2a4a; color: #fff; }
 .case-content.k-aqua { background-color: #d6ebee; }
+.case-content.k-mint { background-color: #d8eee6; }
+.case-content.k-wheat { background-color: #f4dfb2; }
+.case-content.k-forest { background-color: #2f4a2a; color: #fff; }
 
 .section-case .case-content { padding-top: 3.5rem; padding-bottom: 3.5rem; }
 .section-case .case-content_warpper { grid-row-gap: 2.5rem; }
@@ -287,11 +290,11 @@ body { background-color: var(--k-paper); }
 .k-form { margin: 0 0 15px; }
 .k-foot-text { margin: 0; }
 .mwg044-footer_top-email.k-foot-markets {
-  font-size: 1.75rem;
-  line-height: 1.2;
+  font-size: 1.4rem;
+  line-height: 1.25;
   text-decoration: none;
   margin: 0;
-  max-width: 28ch;
+  max-width: 34ch;
 }
 @media (max-width: 767px) { .mwg044-footer_top-email.k-foot-markets { font-size: 1.15rem; } }
 

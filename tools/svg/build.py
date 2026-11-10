@@ -202,18 +202,25 @@ def trade_map():
         "USA": (-74.0, 40.7, (0, -20), "middle"),
         "Europe": (4.48, 51.92, (0, -20), "middle"),
         "Sri Lanka": (79.86, 6.93, (-14, 22), "end"),
+        "Thailand": (100.50, 13.75, (0, -16), "middle"),
+        "Vietnam": (106.70, 10.82, (14, 6), "start"),
+        "Dubai": (55.27, 25.20, (0, 28), "middle"),
+        "Turkey": (28.98, 41.01, (0, -18), "middle"),
     }
     routes = [
         # (market, kind, bend)
         ("Singapore", "air", -0.35), ("Malaysia", "air", -0.45), ("Shanghai", "air", -0.3),
         ("Singapore", "sea", 0.3), ("Malaysia", "sea", 0.25), ("Japan", "sea", 0.25),
         ("USA", "sea", 0.22), ("Europe", "sea", 0.25), ("Sri Lanka", "trade", -0.9),
+        ("Thailand", "agri", -0.5), ("Vietnam", "agri", 0.45), ("Singapore", "agri", 0.6),
+        ("Sri Lanka", "agri", 0.9), ("Dubai", "agri", 0.3), ("Turkey", "agri", 0.3),
     ]
     style = """
       .base{fill:none;stroke-linecap:round}
       .air{stroke:#ffcd71;stroke-width:2.6;stroke-dasharray:3 12;animation:flow 1.6s linear infinite}
       .sea{stroke:#bfd7ea;stroke-width:2.2;opacity:.45}
       .trade{stroke:#eb381c;stroke-width:3}
+      .agri{stroke:#9ccf6a;stroke-width:2.2;opacity:.5}
       .pulse{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:.07 1;stroke-dashoffset:1.07;animation:travel 4.2s cubic-bezier(.45,0,.25,1) infinite}
       .ring{transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
       .r2{animation-delay:1.2s}
@@ -232,11 +239,11 @@ def trade_map():
         L = math.hypot(dx, dy)
         cx, cy = mx + dy * bend, my - dx * bend
         if L < 80:
-            cx, cy = mx - 46, my
+            cx, cy = mx + (46 if kind == "agri" else -46), my
         d = f"M{n(x1)},{n(y1)} Q{n(cx)},{n(cy)} {n(x2)},{n(y2)}"
         b.append(f'<path class="base {kind}" d="{d}"/>')
         if kind != "air":
-            col = SKY if kind == "sea" else ORANGE
+            col = {"sea": SKY, "trade": ORANGE, "agri": "#9ccf6a"}[kind]
             b.append(f'<path class="pulse" pathLength="1" stroke="{col}" d="{d}" style="animation-delay:{i*0.45:.2f}s"/>')
     for idx, (m, (lon, lat_, (ox, oy), anc)) in enumerate(markets.items()):
         x, y = P(lon, lat_)
@@ -251,16 +258,20 @@ def trade_map():
 
     # headline + legend
     b.append(frame_label("Global reach", 64, 74, CREAM, 16))
-    b.append(text("Chennai to seven markets.", 64, 140, 56, CREAM, 500, ls=-0.02))
+    b.append(text("Chennai to eleven markets.", 64, 140, 56, CREAM, 500, ls=-0.02))
     lx = 1040
-    b.append(line(lx, 62, lx + 40, 62, GOLD, 3, ' stroke-dasharray="3 8"'))
-    b.append(tag("Live mud crab · air cargo · Phoenix", lx + 56, 68, 15, CREAM))
-    b.append(line(lx, 96, lx + 40, 96, SKY, 3))
-    b.append(tag("Frozen seafood · sea freight · Theja Marine", lx + 56, 102, 15, CREAM))
-    b.append(line(lx, 130, lx + 40, 130, ORANGE, 3))
-    b.append(tag("Wholesale trade · Bharath Lanka, Colombo", lx + 56, 136, 15, CREAM))
+    legend = [
+        (GOLD, ' stroke-dasharray="3 8"', "Live mud crab · air cargo · Phoenix"),
+        (SKY, "", "Frozen seafood · sea freight · Theja Marine"),
+        (ORANGE, "", "Wholesale trade · Bharath Lanka, Colombo"),
+        ("#9ccf6a", "", "Agri-commodity exports · Rise and Shine"),
+    ]
+    for i, (col, dash, label) in enumerate(legend):
+        y = 50 + i * 32
+        b.append(line(lx, y, lx + 40, y, col, 3, dash))
+        b.append(tag(label, lx + 56, y + 6, 15, CREAM))
     b.append(tag("Sourcing across Tamil Nadu · Andhra Pradesh · Maharashtra · Madhya Pradesh · processing plants across India", 64, 860, 15, CREAM, opacity=0.6))
-    return svg(W, H, "".join(b), style=style, title="Trade routes from Chennai to seven markets")
+    return svg(W, H, "".join(b), style=style, title="Trade routes from Chennai to eleven markets")
 
 
 # ================================================================ strengths (accordion media)
@@ -281,10 +292,11 @@ def strength_trade():
     b.append(path("M430,330 Q560,110 700,170", stroke=GOLD, w=3, extra=' stroke-dasharray="3 10"'))
     b.append(g(plane(GOLD), 700, 160, 0.45, -18))
     b.append(g(ship(INK, (ORANGE, GOLD, SKY, CREAM)), 470, 380, 0.6))
-    b.append(text("7", 50, 230, 190, GOLD, 600, ls=-0.04))
+    b.append(text("11", 44, 230, 190, GOLD, 600, ls=-0.04))
     b.append(tag("markets", 56, 270, 22, CREAM))
-    b.append(tag("SG · MY · CN · US · JP · EU · LK", 56, 395, 17, CREAM, opacity=0.7))
-    return svg(W, H, "".join(b), title="International trade across seven markets")
+    b.append(tag("SG · MY · CN · US · JP · EU", 56, 362, 17, CREAM, opacity=0.7))
+    b.append(tag("LK · TH · AE · TR · VN", 56, 390, 17, CREAM, opacity=0.7))
+    return svg(W, H, "".join(b), title="International trade across eleven markets")
 
 
 def strength_seafood():
@@ -599,6 +611,131 @@ def project_greenline():
     return svg(W, H, "".join(b), title="Green Line Fish Meal process")
 
 
+
+# ================================================================ 2020s projects and new strengths
+def dialyzer(body="#f4f7f9", blood=ORANGE, fluid=SKY, cap=INK, h=260, w=74, tube=140):
+    """Hollow-fibre haemodialyzer: a clear cylinder with blood ports on the ends
+    and dialysate ports on the side."""
+    out = [
+        rect(-w / 2, -h / 2, w, h, body, 14),
+        rect(-w / 2 - 6, -h / 2 - 10, w + 12, 26, cap, 8),
+        rect(-w / 2 - 6, h / 2 - 16, w + 12, 26, cap, 8),
+        rect(-8, -h / 2 - 34, 16, 26, cap, 4),
+        rect(-8, h / 2 + 8, 16, 26, cap, 4),
+        rect(w / 2 - 2, -h / 2 + 34, 26, 14, cap, 4),
+        rect(-w / 2 - 24, h / 2 - 48, 26, 14, cap, 4),
+    ]
+    for i in range(7):
+        x = -w / 2 + 10 + i * (w - 20) / 6
+        out.append(line(x, -h / 2 + 22, x, h / 2 - 22, blood, 3, ' opacity=".55"'))
+    out.append(path(f"M0,{-h/2-34} C0,{-h/2-90} -90,{-h/2-70} -110,{-h/2-120}", stroke=blood, w=8))
+    out.append(path(f"M0,{h/2+34} C0,{h/2+90} 90,{h/2+70} 110,{h/2+120}", stroke=blood, w=8))
+    t1, t2 = tube * 0.57, tube * 0.64
+    out.append(path(f"M{w/2+24},{-h/2+41} C{w/2+t1},{-h/2+41} {w/2+t2},{-h/2-10} {w/2+tube},{-h/2-20}", stroke=fluid, w=7))
+    out.append(path(f"M{-w/2-24},{h/2-41} C{-w/2-t1},{h/2-41} {-w/2-t2},{h/2+10} {-w/2-tube},{h/2+20}", stroke=fluid, w=7))
+    return "".join(out)
+
+
+def jatropha(leaf=MOSS, dark=LEAF, fruit="#d6c24a", stem=BROWN):
+    out = [path("M0,0 C-2,-24 2,-44 0,-64", stroke=stem, w=7),
+           path("M0,-40 C-14,-50 -22,-58 -30,-70", stroke=stem, w=4),
+           path("M0,-46 C12,-54 20,-62 28,-74", stroke=stem, w=4)]
+    for x, y, r, c in ((-30, -78, 20, dark), (28, -82, 22, leaf), (0, -96, 24, leaf),
+                       (-14, -110, 18, dark), (16, -112, 17, dark), (-40, -96, 14, leaf), (40, -100, 14, dark)):
+        out.append(circle(x, y, r, c))
+    for x, y in ((-10, -70), (8, -74), (20, -64)):
+        out.append(circle(x, y, 6, fruit))
+    return "".join(out)
+
+
+def sun_rays(r=70, c=GOLD, rays=11, ray_len=40, w=6):
+    out = [path(f"M{-r},0 A{r},{r} 0 0 1 {r},0 Z", fill=c)]
+    for i in range(rays):
+        a = math.pi * (i + 0.5) / rays
+        x1, y1 = -math.cos(a) * (r + 14), -math.sin(a) * (r + 14)
+        x2, y2 = -math.cos(a) * (r + 14 + ray_len), -math.sin(a) * (r + 14 + ray_len)
+        out.append(line(x1, y1, x2, y2, c, w))
+    return "".join(out)
+
+
+def strength_medical():
+    W, H = 800, 450
+    b = [rect(0, 0, W, H, "#e3eef4")]
+    b.append(g(dialyzer("#ffffff", ORANGE, SEA, NAVY, 250, 72), 600, 230, 0.95, 18))
+    b.append(text("70,000", 44, 210, 104, NAVY, 600, ls=-0.04))
+    b.append(tag("dialyzers needed a month", 50, 250, 18, NAVY))
+    b.append(tag("in South India", 50, 276, 18, NAVY, opacity=0.6))
+    b.append(chip("Arogyam · est. 2020", 44, 395, NAVY, CREAM, 14))
+    return svg(W, H, "".join(b), title="Medical equipment manufacturing and trading: dialyzers")
+
+
+def strength_plantation():
+    W, H = 800, 450
+    b = [rect(0, 0, W, H, "#ece6cf"), circle(690, 90, 46, GOLD), rect(0, 300, W, 150, "#8a6a40")]
+    for row in range(3):
+        y = 300 + row * 46
+        s_ = 0.55 + row * 0.22
+        for k in range(7 - row):
+            x = 380 + k * (440 - row * 40) / (6 - row) - row * 20
+            b.append(g(jatropha(), x, y + 10, s_))
+    b.append(g(drop(AMBER), 86, 380, 0.9))
+    b.append(text("32–35%", 128, 400, 30, CREAM, 600))
+    b.append(tag("oil from seed", 130, 424, 13, CREAM, opacity=0.85))
+    b.append(text("1,000", 44, 170, 104, LEAF, 600, ls=-0.04))
+    b.append(tag("acres of jatropha", 50, 210, 18, LEAF))
+    b.append(tag("for biodiesel · 2004", 50, 236, 18, LEAF, opacity=0.65))
+    return svg(W, H, "".join(b), title="Plantation and biodiesel project development")
+
+
+def project_arogyam():
+    W = H = 600
+    b = [rect(0, 0, W, H, "#102a43")]
+    b.append(g(dialyzer("#f4f7f9", ORANGE, SKY, "#06182a", 270, 78, tube=78), 140, 330, 1))
+    stats = [("700", "dialysis centres · South India"), ("70,000", "dialyzers needed a month"),
+             ("30,000", "a month to start"), ("10,000", "a month · Middle East, in talks")]
+    for i, (num, lab) in enumerate(stats):
+        y = 150 + i * 96
+        b.append(text(num, 300, y, 44, GOLD if i else CREAM, 600, ls=-0.02))
+        b.append(tag(lab, 302, y + 26, 13, CREAM, opacity=0.8))
+    b.append(tag("Synthetic haemodialyzers · full dialysis range", 40, 60, 15, CREAM))
+    b.append(chip("Plant · Thiruvallur", 40, 556, CREAM, NAVY, 13))
+    b.append(chip("Line · Suisse Med, France", 560, 556, SEA, CREAM, 13, anchor="end"))
+    return svg(W, H, "".join(b), title="Arogyam Medical Equipments: dialyzer market and plan")
+
+
+def project_riseshine():
+    W = H = 600
+    b = [rect(0, 0, W, H, "#3a2412"), rect(0, 250, W, 350, "#2a1a0d")]
+    b.append(g(sun_rays(84, GOLD, 11, 36, 6), 300, 250))
+    b.append(tag("Export", 40, 60, 15, GOLD))
+    b.append(tag("Import", 560, 60, 15, GOLD, "end"))
+    for i, (lab, c) in enumerate((("Sugar", CREAM), ("Chilli", "#f4c7b0"), ("Onion", "#ead2e6"), ("Rice", SAND), ("Corn", "#f2d98a"))):
+        b.append(g(sack(c, BROWN, lab, INK), 76 + i * 112, 360, 0.95))
+    b.append(tag("→ Thailand · Dubai · Turkey", 40, 470, 15, CREAM))
+    b.append(tag("→ Sri Lanka · Singapore · Vietnam", 40, 496, 15, CREAM))
+    b.append(tag("← Cashew · Benin · Ghana · Ivory Coast", 40, 536, 15, GOLD))
+    b.append(tag("← Teakwood · dates · dhal", 40, 562, 15, GOLD, opacity=0.8))
+    return svg(W, H, "".join(b), title="Rise and Shine: agri exports and imports")
+
+
+def project_jatropha():
+    W = H = 600
+    b = [rect(0, 0, W, H, "#ece6cf"), circle(470, 120, 50, GOLD), rect(0, 330, W, 270, "#8a6a40")]
+    for row in range(4):
+        y = 330 + row * 62
+        s_ = 0.5 + row * 0.2
+        n_ = 7 - row
+        for k in range(n_):
+            x = 40 + row * 10 + k * (520 - row * 20) / (n_ - 1)
+            b.append(g(jatropha(), x, y + 14, s_))
+    b.append(text("1,000", 40, 130, 84, LEAF, 600, ls=-0.04))
+    b.append(tag("acres near Alangayam, Vellore", 44, 164, 15, LEAF))
+    b.append(chip("~1 million plants", 40, 222, LEAF, CREAM, 13))
+    b.append(chip("32–35% oil", 40, 264, AMBER, INK, 13))
+    b.append(chip("30-year crop", 196, 264, BROWN, CREAM, 13))
+    return svg(W, H, "".join(b), title="Jatropha biodiesel plantation, 1,000 acres")
+
+
 # ================================================================ Saathviga site map
 def saathviga_sites():
     W, H = 800, 720
@@ -750,6 +887,8 @@ if __name__ == "__main__":
     save("strength-turnaround.svg", strength_turnaround())
     save("strength-partnerships.svg", strength_partnerships())
     save("strength-land.svg", strength_land())
+    save("strength-medical.svg", strength_medical())
+    save("strength-plantation.svg", strength_plantation())
     save("venture-phoenix.svg", venture_phoenix())
     save("venture-theja.svg", venture_theja())
     save("venture-saathviga.svg", venture_saathviga())
@@ -759,6 +898,9 @@ if __name__ == "__main__":
     save("venture-maruthy.svg", venture_maruthy())
     save("project-bluebay.svg", project_bluebay())
     save("project-greenline.svg", project_greenline())
+    save("project-arogyam.svg", project_arogyam())
+    save("project-riseshine.svg", project_riseshine())
+    save("project-jatropha.svg", project_jatropha())
     save("saathviga-sites.svg", saathviga_sites())
     save("heritage.svg", heritage())
     for k, fn in ICONS.items():
