@@ -325,7 +325,7 @@ body { background-color: var(--k-paper); }
 .k-fallback .willem-header.is--loading.is--hidden {
   visibility: visible;
   min-height: 100vh;
-  background: #1a1a1a url("/assets/img/sanjai-hero-1672.webp") center 30% / cover no-repeat;
+  background: #1a1a1a url("/assets/img/sanjai-hero-2048.webp") center 20% / cover no-repeat;
 }
 .k-fallback .willem-loader { display: none; }
 .k-fallback .nav-anim,
@@ -342,3 +342,14 @@ body { background-color: var(--k-paper); }
 .k-fallback .case-content_image-warpper { clip-path: none !important; }
 .k-fallback .scaling-element-video .k-map,
 .k-fallback .scaling-video { transform: none !important; }
+
+/* hero loader image framing & mobile responsiveness */
+.willem__growing-image-wrap img {
+  object-fit: cover !important;
+  object-position: 50% 20% !important;
+}
+@media (max-width: 767px) {
+  .willem__growing-image-wrap img {
+    object-position: 50% 18% !important;
+  }
+}
